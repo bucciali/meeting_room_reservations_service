@@ -1,0 +1,33 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Xoxland1337
+      POSTGRES_DB: meeting_room_reservations_service
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d meeting_room_reservations_service"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: ":8080"
+      DATABASE_URL: postgres://postgres:Xoxland1337@postgres:5432/meeting_room_reservations_service?sslmode=disable
+      JWT_SECRET: Avito_test_otbor
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
